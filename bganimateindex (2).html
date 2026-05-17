@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Auth — Welcome</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden;font-family:'DM Sans',sans-serif}
+body{background:#fff;position:relative}
+
+canvas#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+
+/* cursor glow */
+#cursor-orb{
+  position:fixed;width:260px;height:260px;border-radius:50%;
+  background:radial-gradient(circle,
+    rgba(210,220,245,0.55) 0%,
+    rgba(220,210,245,0.32) 40%,
+    rgba(215,215,240,0.1) 65%,
+    transparent 78%);
+  filter:blur(18px);pointer-events:none;z-index:3;
+  transform:translate(-50%,-50%);
+  mix-blend-mode:normal;
+}
+#cursor-ring{
+  position:fixed;width:88px;height:88px;border-radius:50%;
+  border:2.5px solid rgba(150,130,255,0.6);
+  pointer-events:none;z-index:4;
+  transform:translate(-50%,-50%);
+  box-shadow:0 0 22px rgba(150,130,255,0.45),inset 0 0 14px rgba(180,160,255,0.18);
+}
+
+/* ── CARD ── */
+.scene{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:20;pointer-events:none}
+.card{
+  pointer-events:all;width:380px;
+  background:rgba(255,255,255,0.62);
+  backdrop-filter:blur(36px) saturate(180%);
+  -webkit-backdrop-filter:blur(36px) saturate(180%);
+  border-radius:28px;
+  border:1px solid rgba(255,255,255,0.92);
+  box-shadow:0 2px 0 rgba(255,255,255,0.95) inset,0 40px 100px rgba(140,160,220,.18),0 8px 32px rgba(180,140,220,.12);
+  padding:44px 40px 36px;
+  transform:translateY(28px) scale(.97);opacity:0;
+  animation:cardIn .8s cubic-bezier(.16,1,.3,1) .2s forwards;
+}
+@keyframes cardIn{to{transform:translateY(0) scale(1);opacity:1}}
+
+.page{display:none;flex-direction:column}
+.page.active{display:flex}
+.page.entering{animation:pageIn .38s cubic-bezier(.16,1,.3,1) forwards}
+@keyframes pageIn{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+
+.logo{width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,#1e1b4b,#312e81);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:22px;box-shadow:0 4px 20px rgba(49,46,129,.3)}
+h1{font-family:'DM Serif Display',serif;font-size:27px;font-weight:400;text-align:center;color:#1e1b4b;margin-bottom:6px;letter-spacing:-.4px}
+.sub{text-align:center;font-size:13.5px;color:#8b8ba8;margin-bottom:26px;line-height:1.55}
+.field{margin-bottom:13px}
+label{display:flex;justify-content:space-between;align-items:center;font-size:10.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#7070a0;margin-bottom:7px}
+label a{font-size:12px;text-transform:none;letter-spacing:0;font-weight:500;color:#6d6aec;cursor:pointer;text-decoration:none}
+label a:hover{text-decoration:underline}
+input{width:100%;height:44px;border-radius:12px;border:1.5px solid rgba(180,180,220,.3);background:rgba(255,255,255,.65);padding:0 14px;font-size:14.5px;color:#1e1b4b;font-family:'DM Sans',sans-serif;outline:none;transition:border .18s,box-shadow .18s,background .18s}
+input:focus{border-color:rgba(109,106,236,.45);background:rgba(255,255,255,.9);box-shadow:0 0 0 3.5px rgba(109,106,236,.12)}
+input::placeholder{color:#c0c0d8}
+.pw-wrap{position:relative}
+.pw-wrap input{padding-right:42px}
+.pw-eye{position:absolute;right:13px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#aaaacc;font-size:17px;line-height:1;padding:2px;transition:color .15s}
+.pw-eye:hover{color:#6d6aec}
+.btn-main{width:100%;height:46px;border-radius:12px;border:none;background:linear-gradient(135deg,#1e1b4b 0%,#3730a3 100%);color:#fff;font-size:15px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;margin:16px 0 15px;transition:transform .13s,box-shadow .15s,filter .15s;box-shadow:0 4px 24px rgba(55,48,163,.32);letter-spacing:.01em}
+.btn-main:hover{transform:translateY(-1px);box-shadow:0 8px 32px rgba(55,48,163,.4);filter:brightness(1.08)}
+.btn-main:active{transform:scale(0.985);filter:brightness(.95)}
+.divider{display:flex;align-items:center;gap:10px;margin-bottom:13px}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:rgba(160,160,210,.25)}
+.divider span{font-size:12px;color:#b0b0cc;white-space:nowrap}
+.btn-google{width:100%;height:44px;border-radius:12px;border:1.5px solid rgba(180,180,220,.28);background:rgba(255,255,255,.6);display:flex;align-items:center;justify-content:center;gap:10px;font-size:14px;font-weight:500;color:#444;font-family:'DM Sans',sans-serif;cursor:pointer;margin-bottom:18px;transition:background .15s,border .15s,box-shadow .15s}
+.btn-google:hover{background:rgba(255,255,255,.9);border-color:rgba(140,140,230,.4);box-shadow:0 2px 14px rgba(109,106,236,.1)}
+.foot{text-align:center;font-size:13.5px;color:#9090b8}
+.foot a{color:#6d6aec;font-weight:600;cursor:pointer;text-decoration:none}
+.foot a:hover{text-decoration:underline}
+.back{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#9090b8;cursor:pointer;margin-bottom:18px;text-decoration:none;transition:color .15s;width:fit-content}
+.back:hover{color:#1e1b4b}
+.back svg{width:15px;height:15px}
+.otp-grid{display:flex;gap:10px;justify-content:center;margin-bottom:18px}
+.otp-grid input{width:54px;height:58px;text-align:center;font-size:22px;font-weight:700;border-radius:14px;padding:0;border:1.5px solid rgba(180,180,220,.3);background:rgba(255,255,255,.65)}
+.otp-grid input:focus{border-color:rgba(109,106,236,.5);background:rgba(255,255,255,.95);box-shadow:0 0 0 3px rgba(109,106,236,.12)}
+.success-icon{width:68px;height:68px;border-radius:50%;background:linear-gradient(135deg,#4ade80,#16a34a);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:30px;box-shadow:0 8px 28px rgba(34,197,94,.28);animation:popIn .5s cubic-bezier(.34,1.56,.64,1) forwards}
+@keyframes popIn{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes shake{0%,100%{transform:translateX(0)}15%{transform:translateX(-9px)}30%{transform:translateX(9px)}45%{transform:translateX(-7px)}60%{transform:translateX(7px)}75%{transform:translateX(-4px)}90%{transform:translateX(4px)}}
+.card.shake{animation:shake .55s ease both!important;box-shadow:0 2px 0 rgba(255,255,255,.95) inset,0 40px 100px rgba(220,80,80,.2),0 8px 32px rgba(239,68,68,.25)!important}
+input.error{border-color:rgba(239,68,68,.65)!important;background:rgba(255,242,242,.85)!important;box-shadow:0 0 0 3px rgba(239,68,68,.13)!important}
+.err-msg{font-size:12px;color:#ef4444;margin-top:6px;display:flex;align-items:center;gap:4px;animation:fadeDown .22s ease}
+@keyframes fadeDown{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+
+.strength{display:flex;gap:4px;margin-top:7px}
+.strength span{flex:1;height:3px;border-radius:99px;background:rgba(160,160,200,.2);transition:background .3s}
+.strength.s1 span:nth-child(1){background:#f87171}
+.strength.s2 span:nth-child(-n+2){background:#fb923c}
+.strength.s3 span:nth-child(-n+3){background:#facc15}
+.strength.s4 span{background:#4ade80}
+</style>
+</head>
+<body>
+
+<canvas id="bg"></canvas>
+<div id="cursor-orb"></div>
+<div id="cursor-ring"></div>
+
+<div class="scene">
+  <div class="card">
+
+    <!-- LOGIN -->
+    <div class="page active" id="p-login">
+      <div class="logo">⚡</div>
+      <h1>Welcome back</h1>
+      <p class="sub">Enter your credentials to access your account</p>
+      <div class="field">
+        <label>Email</label>
+        <input type="email" id="login-email" placeholder="name@company.com">
+      </div>
+      <div class="field">
+        <label>Password <a onclick="goTo('p-forgot')">Forgot password?</a></label>
+        <div class="pw-wrap">
+          <input type="password" id="login-pw" placeholder="••••••••">
+          <button class="pw-eye" onclick="togglePw('login-pw',this)">👁</button>
+        </div>
+      </div>
+      <button class="btn-main" onclick="handleLogin()">Sign in</button>
+      <div class="divider"><span>Or continue with</span></div>
+      <button class="btn-google">
+        <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+        Continue with Google
+      </button>
+      <p class="foot">Don't have an account? <a onclick="goTo('p-signup')">Sign up</a></p>
+    </div>
+
+    <!-- SIGNUP -->
+    <div class="page" id="p-signup">
+      <div class="logo">✦</div>
+      <h1>Create account</h1>
+      <p class="sub">Join us today — it only takes a minute</p>
+      <div class="field"><label>Full Name</label><input type="text" placeholder="John Doe"></div>
+      <div class="field"><label>Email</label><input type="email" placeholder="name@company.com"></div>
+      <div class="field">
+        <label>Password</label>
+        <div class="pw-wrap">
+          <input type="password" id="signup-pw" placeholder="Min. 8 characters" oninput="checkStrength(this)">
+          <button class="pw-eye" onclick="togglePw('signup-pw',this)">👁</button>
+        </div>
+        <div class="strength" id="strength-bar"><span></span><span></span><span></span><span></span></div>
+      </div>
+      <button class="btn-main" onclick="goTo('p-otp')">Create account</button>
+      <div class="divider"><span>Or sign up with</span></div>
+      <button class="btn-google">
+        <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+        Continue with Google
+      </button>
+      <p class="foot">Already have an account? <a onclick="goTo('p-login')">Sign in</a></p>
+    </div>
+
+    <!-- FORGOT -->
+    <div class="page" id="p-forgot">
+      <a class="back" onclick="goTo('p-login')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>Back to login</a>
+      <div class="logo">🔑</div>
+      <h1>Reset password</h1>
+      <p class="sub">Enter your email and we'll send a reset link</p>
+      <div class="field"><label>Email</label><input type="email" placeholder="name@company.com"></div>
+      <button class="btn-main" onclick="goTo('p-otp')">Send reset link</button>
+      <p class="foot">Remember it? <a onclick="goTo('p-login')">Sign in</a></p>
+    </div>
+
+    <!-- OTP -->
+    <div class="page" id="p-otp">
+      <a class="back" onclick="goTo('p-login')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>Back</a>
+      <div class="logo">📨</div>
+      <h1>Check your email</h1>
+      <p class="sub">We sent a 4-digit code to<br><strong style="color:#1e1b4b">your@email.com</strong></p>
+      <div class="otp-grid" id="otp-grid">
+        <input type="text" maxlength="1" oninput="otpNext(this,0)">
+        <input type="text" maxlength="1" oninput="otpNext(this,1)">
+        <input type="text" maxlength="1" oninput="otpNext(this,2)">
+        <input type="text" maxlength="1" oninput="otpNext(this,3)">
+      </div>
+      <button class="btn-main" onclick="goTo('p-success')">Verify code</button>
+      <p class="foot">Didn't receive it? <a>Resend code</a></p>
+    </div>
+
+    <!-- SUCCESS -->
+    <div class="page" id="p-success">
+      <div class="success-icon">✓</div>
+      <h1>You're in!</h1>
+      <p class="sub" style="margin-bottom:28px">Authentication successful.<br>Redirecting you now…</p>
+      <button class="btn-main" onclick="goTo('p-login')" style="margin-top:0">Back to login</button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+/* ── LOGIN VALIDATION ── */
+var DEMO_EMAIL = 'user@example.com';
+var DEMO_PW = 'password123';
+
+// Clear cardIn animation after it finishes so shake can take over
+document.querySelector('.card').addEventListener('animationend', function(e){
+  if(e.animationName === 'cardIn'){
+    this.style.animation = 'none';
+    this.style.transform = 'translateY(0) scale(1)';
+    this.style.opacity = '1';
+  }
+}, {once:true});
+
+function shakeCard(){
+  var card = document.querySelector('.card');
+  card.classList.remove('shake');
+  void card.offsetWidth;
+  card.classList.add('shake');
+  setTimeout(function(){ card.classList.remove('shake'); }, 550);
+}
+
+function clearErrors(){
+  document.querySelectorAll('#p-login .err-msg').forEach(function(e){ e.remove(); });
+  document.querySelectorAll('#p-login input.error').forEach(function(e){ e.classList.remove('error'); });
+}
+
+function markError(inputEl, msg){
+  inputEl.classList.add('error');
+  var d = document.createElement('div');
+  d.className = 'err-msg';
+  d.textContent = '\u26a0 ' + msg;
+  inputEl.closest('.field').appendChild(d);
+  inputEl.addEventListener('input', function(){
+    inputEl.classList.remove('error');
+    if(d.parentNode) d.remove();
+  }, {once:true});
+}
+
+function handleLogin(){
+  var emailEl = document.getElementById('login-email');
+  var pwEl = document.getElementById('login-pw');
+  var email = emailEl.value.trim();
+  var pw = pwEl.value;
+  var bad = false;
+  clearErrors();
+  if(!email){ markError(emailEl, 'Email tidak boleh kosong'); bad=true; }
+  else if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ markError(emailEl, 'Format email tidak valid'); bad=true; }
+  if(!pw){ markError(pwEl, 'Password tidak boleh kosong'); bad=true; }
+  else if(pw.length < 6){ markError(pwEl, 'Password minimal 6 karakter'); bad=true; }
+  if(bad){ shakeCard(); return; }
+  if(email !== DEMO_EMAIL || pw !== DEMO_PW){ markError(emailEl, 'Email atau password salah'); markError(pwEl, 'Hint: user@example.com / password123'); shakeCard(); return; }
+  goTo('p-success');
+}
+
+/* ── PAGE NAV ── */
+function goTo(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active','entering'))
+  const t=document.getElementById(id)
+  t.classList.add('active')
+  requestAnimationFrame(()=>requestAnimationFrame(()=>t.classList.add('entering')))
+}
+function togglePw(id,btn){const i=document.getElementById(id);i.type=i.type==='password'?'text':'password';btn.textContent=i.type==='password'?'👁':'🙈'}
+function checkStrength(inp){
+  const v=inp.value,b=document.getElementById('strength-bar')
+  let s=0;if(v.length>=8)s++;if(/[A-Z]/.test(v))s++;if(/[0-9]/.test(v))s++;if(/[^A-Za-z0-9]/.test(v))s++
+  b.className='strength'+(s?` s${s}`:'')
+}
+function otpNext(inp,i){if(inp.value&&i<3)document.querySelectorAll('#otp-grid input')[i+1].focus()}
+
+/* ── CANVAS FLUID BACKGROUND ── */
+(function(){
+  const canvas = document.getElementById('bg')
+  const ctx = canvas.getContext('2d')
+
+  let W, H
+  function resize(){
+    W = canvas.width  = window.innerWidth
+    H = canvas.height = window.innerHeight
+  }
+  resize()
+  window.addEventListener('resize', resize)
+
+  // Colour palette: sky blue, baby blue, pink, rose, lavender, lilac, white
+  const PALETTE = [
+    [147, 210, 240], // sky blue
+    [180, 220, 255], // light blue
+    [240, 180, 220], // pink
+    [255, 200, 230], // rose
+    [200, 180, 255], // lavender
+    [220, 200, 255], // lilac
+    [200, 235, 255], // ice blue
+    [255, 215, 235], // blush
+  ]
+
+  // Each blob: position, velocity, size, current color, target color, lerp progress
+  function randColor(){ return PALETTE[Math.floor(Math.random()*PALETTE.length)] }
+
+  const NUM = 7
+  const blobs = Array.from({length:NUM}, (_, i) => ({
+    x: Math.random() * W,
+    y: Math.random() * H,
+    vx: (Math.random()-.5) * 1.4,
+    vy: (Math.random()-.5) * 1.4,
+    r: Math.min(W,H) * (.28 + Math.random()*.22),
+    col:  randColor(),
+    tCol: randColor(),
+    t: Math.random(), // lerp t [0..1]
+    speed: .0008 + Math.random()*.001, // color morph speed
+  }))
+
+  let mouseX = W/2, mouseY = H/2
+  let smx = mouseX, smy = mouseY
+  document.addEventListener('mousemove', e=>{ mouseX=e.clientX; mouseY=e.clientY })
+
+  // click hold scale
+  let isPressed = false
+  let orbScale = 1
+  let ringScale = 1
+  document.addEventListener('mousedown', ()=>{ isPressed=true })
+  document.addEventListener('mouseup',   ()=>{ isPressed=false })
+
+  // cursor orb + trailing ring
+  const corb  = document.getElementById('cursor-orb')
+  const cring = document.getElementById('cursor-ring')
+  let cx2=W/2, cy2=H/2
+  let rx=W/2,  ry=H/2
+
+  function lerpC(a,b,t){ return a.map((v,i)=>v+(b[i]-v)*t) }
+
+  let frame = 0
+  function draw(){
+    frame++
+    W = canvas.width; H = canvas.height
+
+    // smooth mouse — orb faster, ring lags
+    smx += (mouseX-smx)*.05
+    smy += (mouseY-smy)*.05
+    cx2 += (mouseX-cx2)*.15
+    cy2 += (mouseY-cy2)*.15
+    rx  += (mouseX-rx)*.055
+    ry  += (mouseY-ry)*.055
+
+    // pulse + click scale
+    const targetScale = isPressed ? 2.2 : 1
+    orbScale  += (targetScale - orbScale)  * 0.08
+    ringScale += (targetScale - ringScale) * 0.04  // lags behind orb
+    const pulse = orbScale + Math.sin(frame*0.045)*0.06
+
+    corb.style.left = cx2+'px'
+    corb.style.top  = cy2+'px'
+    corb.style.transform = 'translate(-50%,-50%) scale('+pulse+')'
+
+    // ring: scale + fade border when big
+    const ringOpacity = Math.max(0.15, 0.6 - (ringScale - 1) * 0.3)
+    cring.style.left = rx+'px'
+    cring.style.top  = ry+'px'
+    cring.style.transform = 'translate(-50%,-50%) scale('+ringScale+')'
+    cring.style.borderColor = 'rgba(150,130,255,'+ringOpacity+')'
+    cring.style.boxShadow = '0 0 '+Math.round(22*ringScale)+'px rgba(150,130,255,'+(ringOpacity*.8)+'),inset 0 0 14px rgba(180,160,255,'+(ringOpacity*.3)+')'
+
+    ctx.clearRect(0,0,W,H)
+    ctx.fillStyle='#ffffff'
+    ctx.fillRect(0,0,W,H)
+
+    // draw blobs back to front
+    blobs.forEach(b => {
+      // move
+      b.x += b.vx
+      b.y += b.vy
+
+      // bounce with soft easing near edges
+      const margin = b.r * .5
+      if(b.x < margin)      { b.vx += .06; if(b.x<0) b.x=0 }
+      if(b.x > W-margin)    { b.vx -= .06; if(b.x>W) b.x=W }
+      if(b.y < margin)      { b.vy += .06; if(b.y<0) b.y=0 }
+      if(b.y > H-margin)    { b.vy -= .06; if(b.y>H) b.y=H }
+
+      // slight friction + max speed
+      b.vx *= .995; b.vy *= .995
+      const spd = Math.hypot(b.vx,b.vy)
+      if(spd > 1.8){ b.vx=b.vx/spd*1.8; b.vy=b.vy/spd*1.8 }
+      if(spd < .4) { b.vx+=(Math.random()-.5)*.1; b.vy+=(Math.random()-.5)*.1 }
+
+      // cursor push
+      const dx = b.x-smx, dy = b.y-smy
+      const dist = Math.hypot(dx,dy)
+      const pushZone = b.r * 1.9
+      if(dist < pushZone && dist > 1){
+        const force = (1-dist/pushZone) * 2.4
+        b.vx += dx/dist*force
+        b.vy += dy/dist*force
+      }
+
+      // color morph
+      b.t += b.speed
+      if(b.t >= 1){
+        b.t = 0
+        b.col  = b.tCol
+        b.tCol = randColor()
+        // occasional direction nudge on color change
+        b.vx += (Math.random()-.5)*.4
+        b.vy += (Math.random()-.5)*.4
+      }
+      const rgb = lerpC(b.col, b.tCol, b.t)
+
+      // draw radial gradient blob
+      const grad = ctx.createRadialGradient(b.x,b.y,0, b.x,b.y,b.r)
+      grad.addColorStop(0,   `rgba(${rgb[0]|0},${rgb[1]|0},${rgb[2]|0},0.75)`)
+      grad.addColorStop(0.45,`rgba(${rgb[0]|0},${rgb[1]|0},${rgb[2]|0},0.45)`)
+      grad.addColorStop(1,   `rgba(${rgb[0]|0},${rgb[1]|0},${rgb[2]|0},0)`)
+
+      ctx.save()
+      ctx.globalCompositeOperation = 'multiply'
+      ctx.beginPath()
+      ctx.arc(b.x, b.y, b.r, 0, Math.PI*2)
+      ctx.fillStyle = grad
+      ctx.fill()
+      ctx.restore()
+    })
+
+    // white vignette edges to keep it looking clean
+    const vig = ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.2, W/2,H/2,Math.max(W,H)*.85)
+    vig.addColorStop(0,'rgba(255,255,255,0)')
+    vig.addColorStop(1,'rgba(255,255,255,0.55)')
+    ctx.fillStyle=vig
+    ctx.fillRect(0,0,W,H)
+
+    requestAnimationFrame(draw)
+  }
+  draw()
+})()
+</script>
+</body>
+</html>
